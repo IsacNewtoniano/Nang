@@ -25,187 +25,293 @@
 
 #pragma once
 
+#include <stdio.h>
+#pragma once
+
 #include <windows.h>
 
-#include "../Handlers/Types.h"
-#include "../Handlers/Utils.h"
+#include "../Headers/Types.h"
+#include "../Headers/Structs.h"
+#include "../Headers/Utils.h"
+
 
 typedef __attribute__((aligned(8))) struct {
+  byte_pt Init;
   byte_pt End;
+
   byte_pt Offset;
+  byte_pt Commited;
 
-  byte_pt Committed;
-  u64     EAlloc_Size;
-} Arena;
+  u64 EAlloc_Size;
 
-_Static_assert(sizeof(Arena) == 32, "AAllocS USE JUST 32 BYTES");
+  Bool Mid_Page;
+  Bool Large_Page;
+} Arena_Struct;
 
-Arena *Init_Arena(u64 Bytes, i64 Extra_Alloc);
-
-generic_pt Arena_Alloc(Arena *Alloc, u64 Size);
-inline generic_pt Unsafe_Arena_Alloc(Arena *Alloc, u64 Size);
-generic_pt Align_Arena_Alloc(Arena *Alloc, u64 Size, u64 Align);
-
-inline non_return Arena_Offset(Arena *Alloc, u64 Offset);
-inline non_return Arena_End(Arena **Alloc);
-
-Arena *Init_Arena(u64 Bytes, i64 Extra_Alloc) {
-  u64 Round_Size        = (Bytes + 32 + Mask_PageSize) & Mask_Inverse_PageSize;
-  u64 Round_Extra_Alloc = (Extra_Alloc + Mask_PageSize) & Mask_Inverse_PageSize;
-
-  generic_pt base = VirtualAlloc (
-    NULL, 
-    Round_Size, 
-    MEM_RESERVE, 
-    PAGE_READWRITE);
-
-  if (!base) {
+Arena_Struct *Arena_Init(u64 Alloc_Size, u64 EAlloc_Size, Bool Allow_MidPage, Bool Allow_LargePage) {
+  if (EAlloc_Size > MiB(512))
     return NULL;
+  if (Alloc_Size > Windows_MemoryLimit)
+    return NULL;
+
+  if (EAlloc_Size <= Alloc_Size)
+    EAlloc_Size = 1;
+
+  generic_pt base;
+
+  u64 Round_Size;
+  u64 Round_ESize;
+  u64 Commit_Size;
+
+  Bool Large_Page = False;
+  Bool Mid_Page   = False;
+
+  Bool Large_Page_Condition = (Allow_LargePage && Alloc_Size >= Windows_LargePageSize);
+
+  if (!Large_Page_Condition)
+    goto Label_Mid_Page;
+
+  Label_Large_Page:;
+    HANDLE token;
+    TOKEN_PRIVILEGES TP;
+    LUID luid;
+
+    WINBOOL Open_Process_Token = OpenProcessToken(
+      GetCurrentProcess(),
+      TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY,
+      &token
+    );
+
+    if (!Open_Process_Token)
+      goto Label_Mid_Page;
+
+    WINBOOL Lookup_Privilege_Value_W = LookupPrivilegeValueW(NULL, L"SeLockMemoryPrivilege", &luid);
+    
+    if (!Lookup_Privilege_Value_W) {
+      CloseHandle(token);
+      goto Label_Mid_Page;}
+
+    TP.PrivilegeCount = 1;
+    TP.Privileges[0].Luid = luid;
+
+    TP.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+
+    WINBOOL Adjust_Token_Privileges =
+      AdjustTokenPrivileges(token, FALSE, &TP, 0, NULL, NULL);
+
+    if (!Adjust_Token_Privileges) {
+      CloseHandle(token);
+      goto Label_Mid_Page;
+    }
+
+    if (GetLastError() == ERROR_NOT_ALL_ASSIGNED) {
+      CloseHandle(token);
+      goto Label_Mid_Page;
+    }
+
+    Round_Size =
+      (Alloc_Size + sizeof(Arena_Struct) + Mask_LargePageSize) & Mask_Inverse_LargePageSize;
+
+    base = VirtualAlloc(
+      NULL,
+      Round_Size,
+      MEM_RESERVE | MEM_COMMIT | MEM_LARGE_PAGES,
+      PAGE_READWRITE
+    );
+
+    TP.Privileges[0].Attributes = 0;
+    AdjustTokenPrivileges(token, FALSE, &TP, 0, NULL, NULL);
+
+    CloseHandle(token);
+
+    if (!base)
+      goto Label_Mid_Page;
+
+    Large_Page = True;
+    Round_ESize = 0;
+
+    goto End;
+
+  Label_Mid_Page:;
+    Bool Mid_Page_Condition = (Allow_MidPage && Alloc_Size >= Windows_MidPageSize);
+
+    if (!Mid_Page_Condition)
+      goto Label_Normal_Page;
+
+    Round_Size =
+      (Alloc_Size + sizeof(Arena_Struct) + Mask_MidPageSize) & Mask_Inverse_MidPageSize;
+
+    base = VirtualAlloc2(
+      NULL,
+      NULL,
+      Round_Size,
+      MEM_RESERVE | MEM_64K_PAGES,
+      PAGE_READWRITE,
+      NULL,
+      0
+    );
+
+    if (!base)
+      goto Label_Normal_Page;
+
+    if ((u64)base & Mask_MidPageSize) {
+      if (EAlloc_Size != 1)
+        Round_ESize = 
+          (EAlloc_Size + Mask_PageSize) & Mask_Inverse_PageSize;
+      
+      Commit_Size = Windows_PageSize;
+
+      goto Commit_Area;
+    }
+
+    if (EAlloc_Size != 1)
+      Round_ESize = 
+        (EAlloc_Size + Mask_MidPageSize) & Mask_Inverse_MidPageSize;
+
+    Mid_Page = True;
+    Commit_Size = Windows_MidPageSize;
+
+    goto Commit_Area;
+
+  Label_Normal_Page:;
+    Round_Size =
+      (Alloc_Size + sizeof(Arena_Struct) + Mask_PageSize) & Mask_Inverse_PageSize;
+    
+    base = VirtualAlloc(
+      NULL,
+      Round_Size,
+      MEM_RESERVE,
+      PAGE_READWRITE
+    );
+
+    if (!base)
+      return NULL;
+
+    if (EAlloc_Size != 1)
+      Round_ESize = 
+        (EAlloc_Size + Mask_PageSize) & Mask_Inverse_PageSize;
+
+    Commit_Size = Windows_PageSize;
+    goto Commit_Area;
+
+  Commit_Area:;
+    if ((EAlloc_Size != 1) && Round_Size >= Round_ESize * 2)
+      Commit_Size = Round_ESize;
+
+    generic_pt commit_base = VirtualAlloc(
+      base,
+      Commit_Size,
+      MEM_COMMIT,
+      PAGE_READWRITE
+    );
+
+    if (!commit_base) {
+      VirtualFree(
+        base,
+        0,
+        MEM_RELEASE
+      );
+
+      return NULL;
+    }
+    printf("0 AAAAAAAAAAA\n\n ");
+
+    goto End;
+
+  End:;
+    Arena_Struct *Alloc = (Arena_Struct *)base;
+
+    Alloc->Init = Alloc->Offset = (byte_pt)Alloc + sizeof(*Alloc);
+    Alloc->End = (byte_pt)Alloc + Round_Size;
+
+    if (Large_Page)
+      Alloc->Commited = Alloc->End;
+    else
+      Alloc->Commited = (byte_pt)Alloc + Commit_Size;
+
+    if (EAlloc_Size != 1)
+      Alloc->EAlloc_Size = Round_ESize;
+    else
+      Alloc->EAlloc_Size = Round_Size;
+
+    Alloc->Large_Page = Large_Page;
+    Alloc->Mid_Page   = Mid_Page;
+
+    return Alloc;
+}
+
+generic_pt Arena_Alloc(Arena_Struct *Alloc, u64 Alloc_Size) {
+  byte_pt Offset = Alloc->Offset;
+  
+  u64 Available = (u64) (Alloc->Commited - Offset);
+
+  if (Alloc_Size <= Available) {
+    Alloc->Offset += Alloc_Size;
+    return Offset;
   }
 
-  u64 Commit_Size = Windows_PageSize;
+  if (Alloc->Large_Page)
+    return NULL;
 
-  if (Round_Size >= Round_Extra_Alloc << 1)
-    Commit_Size = Round_Extra_Alloc;
+  u64 Remaining = Alloc->End - Alloc->Commited;
 
-  generic_pt commit_base = VirtualAlloc (
-    (generic_pt)base,
+  u64 Unaligned_Commit_Size = Alloc_Size - Available;
+  
+  if (Unaligned_Commit_Size > Remaining){
+    return NULL;}
+
+  u64 Aligned_Commit_Size;
+
+  if (Alloc->Mid_Page)
+    Aligned_Commit_Size = (Unaligned_Commit_Size + Mask_MidPageSize) & Mask_Inverse_MidPageSize;
+  else
+    Aligned_Commit_Size = (Unaligned_Commit_Size + Mask_PageSize) & Mask_Inverse_PageSize;
+
+  u64 Commit_Size;
+
+  if (Aligned_Commit_Size > Remaining)
+    Commit_Size = Remaining;
+  else
+    Commit_Size = Aligned_Commit_Size;
+
+  generic_pt base = VirtualAlloc(
+    (generic_pt)Alloc->Commited,
     Commit_Size,
     MEM_COMMIT,
     PAGE_READWRITE
   );
 
-  if (!commit_base) {
-    VirtualFree (
-      base,
-      0,
-      MEM_RELEASE
-    );
-    return NULL;
-  }
+  if (!base){
+    return NULL;}
 
-  Arena *Alloc = (Arena *)base;
+  Alloc->Commited += Commit_Size;
+  Alloc->Offset += Alloc_Size;
 
-  Alloc->Offset    =
-    (byte_pt)Alloc + sizeof(Arena);
-
-  Alloc->Committed =
-    (byte_pt)Alloc + Commit_Size;
-
-  Alloc->EAlloc_Size = Round_Extra_Alloc;
-  Alloc->End         = (byte_pt)base + Round_Size;
-
-  return Alloc;
-}
-
-generic_pt Arena_Alloc(Arena *Alloc, u64 Size) {
-  byte_pt Committed = Alloc->Committed;
-  byte_pt Offset    = Alloc->Offset;
-
-  u64 Available      = (u64) (Committed - Offset);
-  byte_pt Ptr_Offset = Offset;
-
-  if (Size <= Available) {
-    Alloc->Offset += Size;
-    return  (generic_pt) Ptr_Offset;
-  }
-
-  byte_pt End = Alloc->End;
-
-  u64 Remaining      = (u64)Size - (u64)Available;
-  u64 Alloc_Size     = (Remaining + Mask_PageSize) & Mask_Inverse_PageSize;
-
-  u64 Extra_Size  = Alloc->EAlloc_Size;
-  u64 Commit_Size = Extra_Size;
-
-  u64 Size_Interval = (u64) (End-Ptr_Offset);
-
-  if (Alloc_Size > Size_Interval)
-    return NULL;
-
-  if (Commit_Size > Size_Interval || Commit_Size < Alloc_Size)
-    Commit_Size = Alloc_Size;
-
-  generic_pt base = VirtualAlloc (
-    (generic_pt) Committed,
-    Commit_Size,
-    MEM_COMMIT,
-    PAGE_READWRITE);
-
-  if (!base) {
-    return NULL;
-  }
-
-  Alloc->Committed += Commit_Size;
-  Alloc->Offset    += Size;
-
-  generic_pt Ptr = (generic_pt) Ptr_Offset;
-  return Ptr;
-}
-
-inline generic_pt Unsafe_Arena_Alloc(Arena *Alloc, u64 Size) {
-  byte_pt Offset = Alloc->Offset;
-
-  Alloc->Offset = Offset + Size;
   return (generic_pt)Offset;
 }
 
-generic_pt Align_Arena_Alloc(Arena *Alloc, u64 Size, u64 Align) {
-  if (popcount(Align) != 1)
-    return NULL;
+non_return Arena_Offset(Arena_Struct *Alloc, u64 Offset) {
+  if (Offset < (u64) (Alloc->End-Alloc->Init))
+    Alloc->Offset = Alloc->Init + Offset;
+}
 
-  byte_pt Committed = Alloc->Committed;
-  u64 Mask = Align - 1;
-  byte_pt Offset    = (byte_pt) (
-    ((u64)Alloc->Offset + (Mask)) & ~Mask
+non_return Arena_Reset(Arena_Struct *Alloc) {
+  Alloc->Offset = Alloc->Init;
+}
+
+non_return Arena_Decommit_All(Arena_Struct *Alloc) {
+  Arena_Reset(Alloc);
+  if (Alloc->Large_Page)
+    return;
+
+  VirtualFree(
+    Alloc+Windows_PageSize,
+    (u64)Alloc->Commited-Windows_PageSize,
+    MEM_DECOMMIT
   );
-
-  u64 Available      = (u64) (Committed - Offset);
-  byte_pt Ptr_Offset = Offset;
-
-  if (Size <= Available) {
-    Alloc->Offset += Size;
-    return  (generic_pt) Ptr_Offset;
-  }
-
-  byte_pt End = Alloc->End;
-
-  u64 Remaining      = abs((i64)Size - (i64)Available);
-  u64 Alloc_Size     = (Remaining + Mask_PageSize) & Mask_Inverse_PageSize;
-
-  u64 Extra_Size  = Alloc->EAlloc_Size;
-  u64 Commit_Size = Extra_Size;
-
-  u64 Size_Interval = (u64) (End-Ptr_Offset);
-
-  if (Alloc_Size > Size_Interval)
-    return NULL;
-
-  if (Commit_Size > Size_Interval || Commit_Size < Alloc_Size)
-    Commit_Size = Alloc_Size;
-
-  generic_pt base = VirtualAlloc (
-    (generic_pt) Committed,
-    Commit_Size,
-    MEM_COMMIT,
-    PAGE_READWRITE);
-
-  if (!base) {
-    return NULL;
-  }
-
-  Alloc->Committed += Commit_Size;
-  Alloc->Offset    += Size;
-
-  generic_pt Ptr = (generic_pt) Ptr_Offset;
-  return Ptr;
 }
 
-inline non_return Arena_Offset(Arena *Alloc, u64 Offset) {
-  Alloc->Offset = (byte_pt)Alloc + sizeof(Arena) + Offset;
-}
-
-inline non_return Arena_End(Arena **Alloc) {
+non_return Arena_End(Arena_Struct **Alloc) {
   VirtualFree(
     *Alloc,
     0,

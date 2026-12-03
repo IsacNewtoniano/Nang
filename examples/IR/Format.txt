@@ -1,0 +1,5 @@
+Code Sequence:
+1 - How many labels & registers
+2 - Extern Dependencys
+3 - Stack Values
+4 - 

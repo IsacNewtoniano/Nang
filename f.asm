@@ -20,7 +20,7 @@ main:
     call WriteFile
     add rsp, 32
 
-    xor ecx, ecx
+    mov ecx, 1
     call ExitProcess
 
 section .data

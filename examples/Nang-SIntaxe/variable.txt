@@ -186,15 +186,15 @@ EspecialTypes:
              └─ Type of Variable
 
     ┌─ comptime mutable
-    |                  ┌─ Name of File Variable
+    |                   ┌─ Name of File Variable
     cmut import: "math" reduce = .reduce
-              | └─ Name of Local File
+              |   └─ Name of Local File
               └─ Type of Variable
 
     ┌─ immutable
-    |                ┌─ Name of File Variable
-    imut import: std io = .io
-              |  └─ Name of default File
+    |                  ┌─ Name of File Variable
+    imut import: <std> io = .io
+              |   └─ Name of default File
               └─ Type of Variable
 
   Example(Clear):
@@ -202,6 +202,6 @@ EspecialTypes:
 
     mut gnpointer Var = mut; addr
 
-    mut import: "math" reduce = .reduce
+    cmut import: "math" reduce = .reduce
 
     imut import: <std> io = .io

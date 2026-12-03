@@ -27,9 +27,11 @@
 
 #include "Types.h"
 
+
 typedef __attribute__((aligned(8))) struct {
-  u8 *String;
-} URL_String;
+  u8 *data;
+  u16 Lenght;
+} generic_string;
 
 typedef enum: u8 {
   If_Key,
@@ -48,7 +50,8 @@ typedef enum: u8 {
   Inline_Key,
   FuncSpec_Key,
   Variable_Key,
-} Special_Key;
+  Expressio_Key,
+} Special_Names;
 
 typedef enum: u8 {
   Imut_Type,
@@ -63,6 +66,7 @@ typedef enum: u8 {
   U16_Type,
   U32_Type,
   U64_Type,
+  U80_Type,
   U128_Type,
   U256_Type,
 
@@ -71,12 +75,15 @@ typedef enum: u8 {
   I32_Type,
   I64_Type,
   I128_Type,
+  I80_Type,
   I256_Type,
 
   F16_Type,
   F32_Type,
   F64_Type,
+  F80_Type,
   F128_Type,
+  F256_Type,
 
   ClassPointer_Type,
   StructPointer_Type,
@@ -129,52 +136,7 @@ typedef enum: u8 {
   Variable_Type, //* variable value
 } Expression_Type;
 
-typedef enum: u8 {
-  Function_Precedence     = 0,
-  Variable_Precedence     = 0,
-  Value_Precedence     = 0,
+typedef __attribute__((aligned(8))) struct {
+  Type Type;
 
-  Dot_Precedence         = 1,
-  Bracket_Precedence     = 1,
-
-  Parenthesis_Precedence = 2,
-
-  Add_Precedence    = 3,
-  Sub_Precedence    = 3,
-
-  Mul_Precedence    = 4,
-  IntDiv_Precedence = 4,
-  Div_Precedence    = 4,
-
-  Mod_Precedence    = 5,
-
-  Binary_And_Precedence = 6,
-  Binary_Or_Precedence  = 6,
-  Binary_Xor_Precedence = 6,
-  Binary_Not_Precedence = 6,
-
-  Not_Precedence = 7,
-  And_Precedence = 8,
-  Or_Precedence  = 9,
-  Xor_Precedence = 9,
-
-  LeftShift_Precedence             = 10,
-  RightShift_Precedence            = 10,
-  Arithmetic_RightShift_Precedence = 10,
-  Arithmetic_LeftShift_Precedence  = 10,
-  LeftRotate_Precedence            = 10,
-  RightRotate_Precedence           = 10,
-
-  Equal_Precedence        = 11,
-  NotEqual_Precedence     = 11,
-  Greater_Precedence      = 11,
-  GreaterEqual_Precedence = 11,
-  Less_Precedence         = 11,
-  LessEqual_Precedence    = 11,
-
-  EqualType_Precedence     = 12,
-  NotEqualType_Precedence  = 12,
-
-  Block_Precedence       = 13,
-
-} Expression_Precedence;
+} LPS_Main_Struct;

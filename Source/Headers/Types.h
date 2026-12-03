@@ -64,12 +64,3 @@ typedef enum : signed char{
   failed_to_insert = -1
 } insert_result;
 
-#define KiB(n) ((u64)(n) << 10)
-#define MiB(n) ((u64)(n) << 20)
-#define GiB(n) ((u64)(n) << 30)
-#define TiB(n) ((u64)(n) << 40)
-
-#define Windows_PageSize ((u64)4096)
-#define Mask_PageSize ((u64)4095)
-#define Mask_Inverse_PageSize ((u64)0xfffffffffffff000)
-#define Windows_MemoryLimit 281474976710656

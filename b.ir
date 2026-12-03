@@ -1,0 +1,15 @@
+.data
+<init: 0
+
+.lib
+<ExitProcess
+
+.global
+<0
+
+.code
+
+0:
+  .arch x86-64
+  <mov ecx, 1
+  call ExitProcess

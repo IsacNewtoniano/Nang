@@ -42,8 +42,38 @@
 #define popcount(x) __builtin_popcount(x)
 #define clzll(x) __builtin_clzll(x)
 
+#define Field_Get(Type, Ptr, Offset) (Type) (*((byte_pt)Ptr + Offset))
+#define Field_Set(Type, Ptr, Offset, Value) memcpy((byte_pt)Ptr + Offset, &Value, sizeof(Type));
+
 #define offsetof(type, member) __builtin_offsetof(type, member)
 
-#define KB(x) ( (x) << 10)
-#define MB(x) ( (x) << 20)
-#define GB(x) ( (x) << 30)
+typedef enum {
+  False = 0,
+  True = 0,
+} Bool;
+
+#define KiB(x) ( (x) << 10)
+#define MiB(x) ( (x) << 20)
+#define GiB(x) ( (x) << 30)
+#define TiB(x) ( (x) << 40)
+#define Windows_PageSize ((u64)4096)
+#define Mask_PageSize ((u64)Windows_PageSize - (u64)1)
+
+// ? ~4096
+#define Mask_Inverse_PageSize ((u64)~Mask_PageSize)
+
+#define Windows_MidPageSize ((u64)65536)
+#define Mask_MidPageSize ((u64)Windows_MidPageSize - (u64)1)
+
+// ? ~65536
+#define Mask_Inverse_MidPageSize ((u64)~Mask_MidPageSize)
+
+#define Windows_LargePageSize ((u64)2097152)
+#define Mask_LargePageSize ((u64)Windows_LargePageSize - (u64)1)
+
+
+// ? ~2097152
+#define Mask_Inverse_LargePageSize ((u64)~Mask_LargePageSize)
+
+// ? 2^48 - 1 = 281474976710655
+#define Windows_MemoryLimit 281474976710655

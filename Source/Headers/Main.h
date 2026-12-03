@@ -72,13 +72,19 @@ typedef __attribute__((aligned(8))) struct {
 } CompilerFlags;
 
 typedef __attribute__((aligned(8))) struct {
+  generic_string *Librarys;
+  generic_string *Assemblys;
 
+  generic_string Link_Librarys;
+
+  generic_string FiletoCompile;
+
+  generic_string OutputFile;
 } BuildStruct;
 
 typedef __attribute__((aligned(8))) struct {
   wchar_t *Nang_Directory;
   wchar_t *BuildFile_Directory;
-  wchar_t *File_to_Compile_Directory;
   void *Source_File_Path_Addres; //! File for Compiler Process
   void *LPS_Struct;
 } CompilerStruct;

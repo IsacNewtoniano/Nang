@@ -25,16 +25,18 @@
 
 
 
+#include "Librarys/Files.c"
 #include "Librarys/Mem.c"
 #include "Librarys/Terminal.c"
 
-#include "Handlers/Types.h"
-#include "Handlers/Utils.h"
+#include "Headers/Types.h"
+#include "Headers/Utils.h"
 
-#include "Handlers/Main.h"
-#include "Handlers/Structs.h"
+#include "Headers/Main.h"
+#include "Headers/Structs.h"
 
 #include <stdio.h>
+#include <wchar.h>
 #include <windows.h>
 
 #define Nang_Directory_Buffer_Size 256
@@ -44,9 +46,9 @@ int main(int ArgC, char **ArgV) {
   SetConsoleOutputCP(CP_UTF8);
   SetConsoleCP(CP_UTF8);
 
-  Arena *Alloc = Init_Arena(KB(32), KB(8));
+  Arena_Struct *Alloc = Arena_Init(KiB(32), KiB(8), False, False);
   
-  wchar_t *Nang_Directory = (wchar_t *)Arena_Alloc(Alloc, Nang_Directory_Buffer_Size);
+  wchar_t *Nang_Directory = (wchar_t *)Arena_Alloc(Alloc, Nang_Directory_Buffer_Size * sizeof(wchar_t));
 
   DWORD Size = GetCurrentDirectoryW(
     Nang_Directory_Buffer_Size,
@@ -72,8 +74,29 @@ int main(int ArgC, char **ArgV) {
     printf("ArgV[%u] = %s\n", I, ArgV[I]);
   }
 
+    FileView View;
+
+  if (!File_OpenRead(L"code.nang", &View)) {
+    printf("Não foi possível abrir o arquivo.\n");
+    return 1;
+  }
+
+  printf("KARALHO\n");
+  const unsigned char *Bytes =
+    (const unsigned char *)View.Data;
+
+  for (uint64_t i = 0; i < View.Size; i++) {
+    putchar(Bytes[i]);
+  }
+
+  fwrite(View.Data, 1, (size_t)View.Size, stdout);
+
+  File_Close(&View);
+
   return 0;
 }
 
-// Current Compile C args: clang -O3 -o Nang.exe Source/Nang.c
-// Current Compile Nang args: ./nang .build
+// Current Compile C args:\
+clang -O3 -o Nang.exe Source/Nang.c -lwinmm -ladvapi32 -lonecore
+// Current Compile Nang args:\
+./nang .build

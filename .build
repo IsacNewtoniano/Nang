@@ -1,13 +1,25 @@
-Files:
-  code.nang
-  code_compiled.exe
-ARGS:
+Files
+  .code.nang
+  .code_compiled.exe
+Linker
+  .C:\Program Files (x86)\Windows Kits\10\Lib\10.0.28000.0\um\x64\kernel32.lib
+Assembly
+  .nasm
+OS:
+  .win64
+Librarys
+  .math
+ARGS
   .O3
   .REPORT
-  .NOWARNING
+  .INLINE_REPORT
 
 
 /*
-nasm -f win64 f.asm -o f.obj
+nasm -O3 -f win64 f.asm -o f.obj
 lld-link f.obj "C:\Program Files (x86)\Windows Kits\10\Lib\10.0.28000.0\um\x64\kernel32.lib" /entry:main /subsystem:console /out:f.exe
+
+
+nasm -O3 -f win64 a.asm -o a.obj
+lld-link a.obj "C:\Program Files (x86)\Windows Kits\10\Lib\10.0.28000.0\um\x64\kernel32.lib" /entry:main /subsystem:console /out:a.exe
 */
