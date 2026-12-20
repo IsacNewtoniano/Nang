@@ -39,8 +39,9 @@ limitations under the License.
 
     Example:
       (A AND B) OR C
-            └──────────────────────┴─ Firt           |
-                                                     └────── Second
+                   |
+          └────────┴─ Firt
+                   └────── Second
       IS
       Choose A and B or C.
 
@@ -80,6 +81,15 @@ limitations under the License.
         with intermediate:
           # 35.22.10.5
           # 15.49.33.58
+    
+    Version System:
+      Instead of doing everything in a single rule, use several options.
+
+      Examples:
+        Number v0:
+          Use this
+        Number v1:
+          Use this other
 
  ## 'AND'/'OR' & Precedence
     AND:
@@ -223,11 +233,11 @@ limitations under the License.
   Define the accepted syntax for binary number initialization: v0
     [0] AND [b/B]
     MUST:
-      0b
-      0B
+    .  0b
+    .  0B
     MUST NOT:
-      b0
-      B0
+    .  b0
+    .  B0
       Diagnostic:
         This can be mistaken for an identifier, which can lead to identifier-related errors.
         [errors](número dos erros de identificador)
@@ -236,52 +246,58 @@ limitations under the License.
   Define the accepted syntax for the post-initialization of binary numbers: v0
     [0]
     MUST:
-      0
+    .  0
     MUST NOT:
-      0...1
+    .  0...1
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST: [0-1:Set](#binary-number-digit-set)
 
   Define the accepted syntax for the post-initialization of binary numbers: v1
     [1]* OR ([1]* AND [0-1]*)
     MUST:
-      1
-      101
-      11011
+    .  1
+    .  101
+    .  11011
     MUST NOT:
-      0...10
-      0...101
-      0...11011
+    .  0...10
+    .  0...101
+    .  0...11011
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST: [0, 1:Set](#binary-number-digit-set)
 
   Define the accepted syntax for the post-initialization of binary numbers: v2
     [1]* AND ([0-1] OR [_])* AND [0-1]*
     MUST:
-      1_01
-      11_0_11
+    .  1_01
+    .  11_0_11
     MUST NOT:
-      0...1_01
-      0...11_0_11
+    .  0...1_01
+    .  0...11_0_11
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST NOT:
-      1_01_
-      11_0_11_
+    .  1_01_
+    .  11_0_11_
       Diagnostic:
         The symbol [_] indicates a continuation and must not conclude a number.
+        [errors](número dos erros de números)
     MUST NOT:
-      1__01
-      11__0___11
+    .  1__01
+    .  11__0___11
       Diagnostic:
         Use the [_] only once per separator
+        [errors](número dos erros de números)
     MUST NOT:
-      _101
-      _11011
+    .  _101
+    .  _11011
       Diagnostic:
         The symbol [_] must not be used at the beginning.
+        [errors](número dos erros de números)
     MUST: [0, 1:Set](#binary-number-digit-set) and [_:Set](#accepted-symbol-set)
 
   Defines the maximum number of digits accepted for binary numbers (after initialization):
@@ -290,18 +306,27 @@ limitations under the License.
 
   Complete Syntax of binary numbers:
     MUST:
-      0B0
-      0B1
-      0b010101
-      0b01_01_01
+    .  0B0
+    .  0B1
+    .  0b010101
+    .  0b01_01_01
     MUST NOT:
-      0B 0
-      0B  1
-      0b 010101
-      0b  01_01_01
-      0B  01_ 01 _01
+    .  0B 0
+    .  0B  1
+    .  0b 010101
+    .  0b  01_01_01
       Diagnostic:
         The space [ ](#accepted-symbol-set) is invalid, and the compiler does not expect it.
+        [errors](número dos erros de números)
+    MUST NOT:
+    .  0B n0
+    .  0B # 1
+    .  0b 010101
+    .  0b-01_01_01
+    .  0B,.01_ 01 _01
+      Diagnostic:
+        The Character [out of Set](#hexadecimal-number-digit-set) is invalid, and the compiler does not expect it.
+        [errors](número dos erros de números)
 
 
 # 0.0.0.10
@@ -312,54 +337,60 @@ limitations under the License.
   Define the accepted syntax for decimal numbers: v0
     [0]
     MUST:
-      0
+    .  0
     MUST NOT:
-      0...1-9
+    .  0...1-9
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST: [0-9:Set](#decimal-number-digit-set)
 
   Define the accepted syntax for decimal numbers: v1
     [1-9]* OR ( [1-9]* AND [0-9]* )
     MUST:
-      1
-      32
-      4096
+    .  1
+    .  32
+    .  4096
     MUST NOT:
-      0...1
-      0...32
-      0...4096
-      0...1-9
+    .  0...1
+    .  0...32
+    .  0...4096
+    .  0...1-9
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST: [0-9:Set](#decimal-number-digit-set)
 
   Define the accepted syntax for decimal numbers: v2
     [1-9]* AND ([0-9] OR [_])* AND [0-9]*
     MUST:
-      3_2
-      4_096
+    .  3_2
+    .  4_096
     MUST NOT:
-      0...4_096
-      0...3_2
-      0...1-9_1-9
+    .  0...4_096
+    .  0...3_2
+    .  0...1-9_1-9
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST NOT:
-      3_2_
-      4_096_
+    .  3_2_
+    .  4_096_
       Diagnostic:
         The symbol [_] indicates a continuation and must not conclude a number.
+        [errors](número dos erros de números)
     MUST NOT:
-      32__64
-      4__096___128
+    .  32__64
+    .  4__096___128
       Diagnostic:
         Use the [_] only once per separator
+        [errors](número dos erros de números)
     MUST NOT:
-      _32
-      _4096
+    .  _32
+    .  _4096
       Diagnostic:
         The symbol [_] must not be used at the beginning.
+        [errors](número dos erros de números)
     MUST: [0-9:Set](#decimal-number-digit-set) and [_:Set](#accepted-symbol-set)
 
   Defines the maximum number of digits accepted for decimal numbers (after initialization):
@@ -368,20 +399,29 @@ limitations under the License.
 
   Complete Syntax of decimal numbers:
     MUST:
-      0
-      256
-      128
+    .  0
+    .  256
+    .  128
     MUST NOT:
-      2 56
-      40 96
-      3 2
+    .  2 56
+    .  40 96
+    .  3  2
       Diagnostic:
         The space [ ](#accepted-symbol-set) is invalid, and the compiler does not expect it.
+        [errors](número dos erros de números)
     MUST NOT:
-      0b
-      0B
+    .  2#56
+    .  40@96
+    .  3%+XB2
+      Diagnostic:
+        The Character [out of Set](#hexadecimal-number-digit-set) is invalid, and the compiler does not expect it.
+        [errors](número dos erros de números)
+    MUST NOT:
+    .  0b
+    .  0B
       Diagnotic:
         Initialization merely initializes the number; do not use it in isolation.
+        [errors](número dos erros de números)
 
 # 0.0.0.20
   Hexadecimal Number
@@ -391,11 +431,11 @@ limitations under the License.
   Define the accepted syntax for hexadecimal number initialization: v0
     [0] AND [x/X]
     MUST:
-      0x
-      0X
+    .  0x
+    .  0X
     MUST NOT:
-      x0
-      X0
+    .  x0
+    .  X0
       Diagnostic:
         This can be mistaken for an identifier, which can lead to identifier-related errors.
         [errors](número dos erros de identificador)
@@ -404,54 +444,60 @@ limitations under the License.
   Define the accepted syntax for the post-initialization of hexadecimal numbers: v0
     [0]
     MUST:
-      0
+    .  0
     MUST NOT:
-      0...1-f
+    .  0...1-f
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST: [0-f:Set](#hexadecimal-number-digit-set)
 
   Define the accepted syntax for the post-initialization of hexadecimal numbers: v1
     [1-f]* OR ([1-f]* AND [0-f]*)
     MUST:
-      1b2c
-      f0f0
-      9f8b10
+    .  1b2c
+    .  f0f0
+    .  9f8b10
     MUST NOT:
-      0...1b2c
-      0...f0f0
-      0...9f8b10
+    .  0...1b2c
+    .  0...f0f0
+    .  0...9f8b10
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST: [0-f:Set](#hexadecimal-number-digit-set)
 
   Define the accepted syntax for the post-initialization of hexadecimal numbers: v2
     [1-f]* AND ([0-f] OR [_])* AND [0-f]*
     MUST:
-      1b_2c
-      f0_f0
-      9f_8b_10
+    .  1b_2c
+    .  f0_f0
+    .  9f_8b_10
     MUST NOT:
-      0...1b_2c
-      0...f0_f0
-      0...9f_8b_10
+    .  0...1b_2c
+    .  0...f0_f0
+    .  0...9f_8b_10
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
+        [errors](número dos erros de números)
     MUST NOT:
-      1b_2c_
-      9f_8b_10_
+    .  1b_2c_
+    .  9f_8b_10_
       Diagnostic:
         The symbol [_] indicates a continuation and must not conclude a number.
+        [errors](número dos erros de números)
     MUST NOT:
-      1b__2c
-      9f__8b___10
+    .  1b__2c
+    .  9f__8b___10
       Diagnostic:
         Use the [_] only once per separator
+        [errors](número dos erros de números)
     MUST NOT:
-      _1b2c
-      _9f8b10
+    .  _1b2c
+    .  _9f8b10
       Diagnostic:
         The symbol [_] must not be used at the beginning.
+        [errors](número dos erros de números)
     MUST: [0-f:Set](#hexadecimal-number-digit-set) and [_:Set](#accepted-symbol-set)
 
   Defines the maximum number of digits accepted for hexadecimal numbers (after initialization):
@@ -460,20 +506,101 @@ limitations under the License.
 
   Complete Syntax of hexadecimal numbers:
     MUST:
-      0X0
-      0X1b2c
-      0x9f8b10
-      0x9f_8b_10
+    .  0X0
+    .  0X1b2c
+    .  0x9f8b10
+    .  0x9f_8b_10
     MUST NOT:
-      0X 0
-      0X  1
-      0x 9f8b10
-      0x  9f_8b_10
-      0X  9f_ 8b _10
+    .  0X 0
+    .  0X  1
+    .  0x 9f8b10
+    .  0x  9f_8b_10
       Diagnostic:
         The space [ ](#accepted-symbol-set) is invalid, and the compiler does not expect it.
+        [errors](número dos erros de números)
     MUST NOT:
-      0x
-      0X
+    .  0Xn0
+    .  0X#1
+    .  0x@9f8b10
+    .  0x%9f_8b_10
+    .  0XzBX9f_ 8b _10
+      Diagnostic:
+        The Character [out of Set](#hexadecimal-number-digit-set) is invalid, and the compiler does not expect it.
+        [errors](número dos erros de números)
+    MUST NOT:
+    .  0x
+    .  0X
       Diagnotic:
         Initialization merely initializes the number; do not use it in isolation.
+        [errors](número dos erros de números)
+
+
+# 0.0.25.0
+  Simple String OR One Line String
+
+  MUST: Use the set [Utf-8](#source-file-format)
+
+  Define the accepted syntax for Simple String inicialization: v0
+    Standard String: Internally, it is treated as UTF-8.
+    [u8] OR [U8] OR nothing
+    MUST:
+    .  u8
+    .  U8
+      [nothing]
+    MUST NOT:
+    .  8u
+    .  8U
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erros de números)
+    MUST: [u8, U8:Set](#accepted-character-set)
+
+  Define the accepted syntax for Simple String inicialization: v1
+    String, but: Internally, it is treated as UTF-16.
+    [u16] OR [U16]
+    MUST:
+    .  u16
+    .  U16
+    MUST NOT:
+    .  16u
+    .  16U
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erros de números)
+    MUST: [u16, U16:Set](#accepted-character-set)
+
+  Define the accepted syntax for Simple String inicialization: v2
+    String, but: Internally, it is treated as UTF-32.
+    [u32] OR [U32]
+    MUST:
+    .  u32
+    .  U32
+    MUST NOT:
+    .  32u
+    .  32U
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erros de números)
+    MUST: [u32, U32:Set](#accepted-character-set)
+
+  Define the accepted syntax for the post-initialization of Simple String: v0
+    ['] AND [Except LINE BREAK:Utf-8](#source-file-format) AND [']
+    MUST:
+    .  ''
+    .  ' '
+    .  'Hello World!'
+    .  'Literally: \n'
+    .  'Any UTF-8 Character ✌ LOL °□° ., '
+    MUST NOT
+    .  'Any UTF-8
+       Character ✌ LOL °□° ., '
+    Diagnostic:
+      The line break [\n, LINE BREAK:UTF-8](#source-file-format) is invalid, and the compiler does not expect it.
+      [error](número dos erros de string)
+    
+  Complete Syntax of Simple String:
+    MUST:
+    .  'Hello World!'
+    .  ''
+    .  U8'Any UTF-8'
+    .  u8''
