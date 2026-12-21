@@ -241,7 +241,7 @@ limitations under the License.
       Diagnostic:
         This can be mistaken for an identifier, which can lead to identifier-related errors.
         [errors](número dos erros de identificador)
-    MUST: [0:Set](#accepted-digit-set) and [b, B:Set](#accepted-character-set)
+    MUST: [0: Set](#accepted-digit-set) and [b, B: Set](#accepted-character-set)
 
   Define the accepted syntax for the post-initialization of binary numbers: v0
     [0]
@@ -252,7 +252,7 @@ limitations under the License.
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
         [errors](número dos erros de números)
-    MUST: [0-1:Set](#binary-number-digit-set)
+    MUST: [0-1: Set](#binary-number-digit-set)
 
   Define the accepted syntax for the post-initialization of binary numbers: v1
     [1]* OR ([1]* AND [0-1]*)
@@ -267,7 +267,7 @@ limitations under the License.
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
         [errors](número dos erros de números)
-    MUST: [0, 1:Set](#binary-number-digit-set)
+    MUST: [0, 1: Set](#binary-number-digit-set)
 
   Define the accepted syntax for the post-initialization of binary numbers: v2
     [1]* AND ([0-1] OR [_])* AND [0-1]*
@@ -298,7 +298,7 @@ limitations under the License.
       Diagnostic:
         The symbol [_] must not be used at the beginning.
         [errors](número dos erros de números)
-    MUST: [0, 1:Set](#binary-number-digit-set) and [_:Set](#accepted-symbol-set)
+    MUST: [0, 1: Set](#binary-number-digit-set) and [_: Set](#accepted-symbol-set)
 
   Defines the maximum number of digits accepted for binary numbers (after initialization):
     The maximum is: 65536
@@ -343,7 +343,7 @@ limitations under the License.
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
         [errors](número dos erros de números)
-    MUST: [0-9:Set](#decimal-number-digit-set)
+    MUST: [0-9: Set](#decimal-number-digit-set)
 
   Define the accepted syntax for decimal numbers: v1
     [1-9]* OR ( [1-9]* AND [0-9]* )
@@ -359,7 +359,7 @@ limitations under the License.
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
         [errors](número dos erros de números)
-    MUST: [0-9:Set](#decimal-number-digit-set)
+    MUST: [0-9: Set](#decimal-number-digit-set)
 
   Define the accepted syntax for decimal numbers: v2
     [1-9]* AND ([0-9] OR [_])* AND [0-9]*
@@ -391,7 +391,7 @@ limitations under the License.
       Diagnostic:
         The symbol [_] must not be used at the beginning.
         [errors](número dos erros de números)
-    MUST: [0-9:Set](#decimal-number-digit-set) and [_:Set](#accepted-symbol-set)
+    MUST: [0-9: Set](#decimal-number-digit-set) and [_: Set](#accepted-symbol-set)
 
   Defines the maximum number of digits accepted for decimal numbers (after initialization):
     The maximum is:  19729
@@ -439,7 +439,7 @@ limitations under the License.
       Diagnostic:
         This can be mistaken for an identifier, which can lead to identifier-related errors.
         [errors](número dos erros de identificador)
-    MUST: [0:Set](#accepted-digit-set) and [x, X:Set](#accepted-character-set)
+    MUST: [0: Set](#accepted-digit-set) and [x, X: Set](#accepted-character-set)
 
   Define the accepted syntax for the post-initialization of hexadecimal numbers: v0
     [0]
@@ -450,7 +450,7 @@ limitations under the License.
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
         [errors](número dos erros de números)
-    MUST: [0-f:Set](#hexadecimal-number-digit-set)
+    MUST: [0-f: Set](#hexadecimal-number-digit-set)
 
   Define the accepted syntax for the post-initialization of hexadecimal numbers: v1
     [1-f]* OR ([1-f]* AND [0-f]*)
@@ -465,7 +465,7 @@ limitations under the License.
       Diagnostic:
         A leading zero [0] does not affect the result, so do not include it.
         [errors](número dos erros de números)
-    MUST: [0-f:Set](#hexadecimal-number-digit-set)
+    MUST: [0-f: Set](#hexadecimal-number-digit-set)
 
   Define the accepted syntax for the post-initialization of hexadecimal numbers: v2
     [1-f]* AND ([0-f] OR [_])* AND [0-f]*
@@ -498,7 +498,7 @@ limitations under the License.
       Diagnostic:
         The symbol [_] must not be used at the beginning.
         [errors](número dos erros de números)
-    MUST: [0-f:Set](#hexadecimal-number-digit-set) and [_:Set](#accepted-symbol-set)
+    MUST: [0-f: Set](#hexadecimal-number-digit-set) and [_: Set](#accepted-symbol-set)
 
   Defines the maximum number of digits accepted for hexadecimal numbers (after initialization):
     The maximum is: 16384
@@ -550,10 +550,11 @@ limitations under the License.
     MUST NOT:
     .  8u
     .  8U
+    .  8
     Diagnostic:
       This can be mistaken for an number, which can lead to number-related errors.
       [errors](número dos erros de números)
-    MUST: [u8, U8:Set](#accepted-character-set)
+    MUST: [u8, U8: Set](#accepted-character-set)
 
   Define the accepted syntax for Simple String inicialization: v1
     String, but: Internally, it is treated as UTF-16.
@@ -567,7 +568,7 @@ limitations under the License.
     Diagnostic:
       This can be mistaken for an number, which can lead to number-related errors.
       [errors](número dos erros de números)
-    MUST: [u16, U16:Set](#accepted-character-set)
+    MUST: [u16, U16: Set](#accepted-character-set)
 
   Define the accepted syntax for Simple String inicialization: v2
     String, but: Internally, it is treated as UTF-32.
@@ -581,7 +582,7 @@ limitations under the License.
     Diagnostic:
       This can be mistaken for an number, which can lead to number-related errors.
       [errors](número dos erros de números)
-    MUST: [u32, U32:Set](#accepted-character-set)
+    MUST: [u32, U32: Set](#accepted-character-set)
 
   Define the accepted syntax for the post-initialization of Simple String: v0
     ['] AND [Except LINE BREAK:Utf-8](#source-file-format) AND [']
@@ -597,10 +598,346 @@ limitations under the License.
     Diagnostic:
       The line break [\n, LINE BREAK:UTF-8](#source-file-format) is invalid, and the compiler does not expect it.
       [error](número dos erros de string)
+  
+  Define the accepted syntax for Simple String end: v0
+    [A-Z, a-z: Set](#accepted-character-set) OR nothing
+    Maximum number of characters: 4
+    MUST:
+    .  f
+    .  eua
+    .  ptbr
+    .  e
+    .  
+    MUST NOT:
+    .  peble
+    .  0
+
     
   Complete Syntax of Simple String:
     MUST:
-    .  'Hello World!'
+    .  'Hello World!'frmt
     .  ''
     .  U8'Any UTF-8'
-    .  u8''
+    .  u8''l
+
+# 0.0.25.10
+  Complete String OR Multi-Line String
+
+  MUST: Use the set [Utf-8]
+
+  Define the accepted syntax for Complete String inicialization: v0
+    Standard String: Internally, it i treated as UTF-8
+    [u8] OR [U8] OR nothing
+    MUST:
+    .  u8
+    .  U8
+    .  [nothing]
+    MUST NOT:
+    .  8u
+    .  8U
+    .  8
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erro de números)
+    MUST: [u8, U8: Set](#accepted-character-set)
+
+  Define the accepted syntax for Complete String inicialization: v1
+    Standard String: Internally, it i treated as UTF-16
+    [u16] OR [U16] OR nothing
+    MUST:
+    .  u16
+    .  U16
+    .  [nothing]
+    MUST NOT:
+    .  16u
+    .  16U
+    .  16
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erro de números)
+    MUST: [u16, U16: Set](#accepted-character-set)
+
+  Define the accepted syntax for Complete String inicialization: v2
+    Standard String: Internally, it i treated as UTF-32
+    [u32] OR [U32] OR nothing
+    MUST:
+    .  u32
+    .  U32
+    .  [nothing]
+    MUST NOT:
+    .  32u
+    .  32U
+    .  32
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erro de números)
+    MUST: [u32, U32: Set](#accepted-character-set)
+
+  Define the accepted syntax for the post-initialization of Simple String: v0
+    ["] AND [Except LINE BREAK:Utf-8](#source-file-format) AND ["]
+    MUST:
+    .  "
+       "
+    .  "
+        : Space?"
+    .  "Hello
+        World!"
+    .  "Literally:
+       "
+    .  "Any
+       UTF-8
+       Character ✌ LOL °□° ., "
+    MUST NOT
+    .  "Any UTF-8 Character ✌ LOL °□° ., "
+    Diagnostic:
+      The line break [\n, LINE BREAK:UTF-8](#source-file-format) is mandatory, and the compiler expects it.
+      [error](número dos erros de string)
+  
+  Define the accepted syntax for Complete String end: v0
+    [A-Z, a-z: Set](#accepted-character-set) OR nothing
+    Maximum number of characters: 4
+    MUST:
+    .  f
+    .  eua
+    .  ptbr
+    .  e
+    .  
+    MUST NOT:
+    .  peble
+    .  0
+    
+    
+  Complete Syntax of Complete String:
+    MUST:
+    .  "Hello
+        World!"frmt
+    .  "
+       "
+    .  U8"Any
+       UTF-8"
+    .  u8"
+       "l
+
+# 0.0.25.20
+  Simple Doc OR One Line Doc
+
+  MUST: Use the set [Utf-8](#source-file-format)
+
+  Define the accepted syntax for Simple Doc inicialization: v0
+    Standard String: Internally, it is treated as UTF-8.
+    [u8] OR [U8] OR nothing
+    MUST:
+    .  u8
+    .  U8
+      [nothing]
+    MUST NOT:
+    .  8u
+    .  8U
+    .  8
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erros de números)
+    MUST: [u8, U8: Set](#accepted-character-set)
+
+  Define the accepted syntax for Simple Doc inicialization: v1
+    String, but: Internally, it is treated as UTF-16.
+    [u16] OR [U16]
+    MUST:
+    .  u16
+    .  U16
+    MUST NOT:
+    .  16u
+    .  16U
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erros de números)
+    MUST: [u16, U16: Set](#accepted-character-set)
+
+  Define the accepted syntax for Simple Doc inicialization: v2
+    String, but: Internally, it is treated as UTF-32.
+    [u32] OR [U32]
+    MUST:
+    .  u32
+    .  U32
+    MUST NOT:
+    .  32u
+    .  32U
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erros de números)
+    MUST: [u32, U32: Set](#accepted-character-set)
+
+  Define the accepted syntax for the post-initialization of Simple Doc: v0
+    ['] AND [Except LINE BREAK:Utf-8](#source-file-format) AND [']
+    MUST:
+    .  ''''
+    .  '' ''
+    .  ''Do not erase this class!''
+    .  ''Literally: \n''
+    .  ''Any UTF-8 Character IN MAIN ''
+    MUST NOT
+    .  ''Any UTF-8
+       Character IN MAIN''
+    Diagnostic:
+      The line break [\n, LINE BREAK:UTF-8](#source-file-format) is invalid, and the compiler does not expect it.
+      [error](número dos erros de string)
+
+  Complete Syntax of Simple Doc:
+    MUST:
+    .  ''Make a 'hello world!'''
+    .  ''''
+    .  U8''Any UTF-8''
+    .  u8''must use all''
+
+# 0.0.25.30
+  Complete Doc OR Multi-Line Doc
+
+  MUST: Use the set [Utf-8]
+
+  Define the accepted syntax for Complete Doc inicialization: v0
+    Standard String: Internally, it i treated as UTF-8
+    [u8] OR [U8] OR nothing
+    MUST:
+    .  u8
+    .  U8
+    .  [nothing]
+    MUST NOT:
+    .  8u
+    .  8U
+    .  8
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erro de números)
+    MUST: [u8, U8: Set](#accepted-character-set)
+
+  Define the accepted syntax for Complete Doc inicialization: v1
+    Standard String: Internally, it i treated as UTF-16
+    [u16] OR [U16] OR nothing
+    MUST:
+    .  u16
+    .  U16
+    .  [nothing]
+    MUST NOT:
+    .  16u
+    .  16U
+    .  16
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erro de números)
+    MUST: [u16, U16: Set](#accepted-character-set)
+
+  Define the accepted syntax for Complete Doc inicialization: v2
+    Standard String: Internally, it i treated as UTF-32
+    [u32] OR [U32] OR nothing
+    MUST:
+    .  u32
+    .  U32
+    .  [nothing]
+    MUST NOT:
+    .  32u
+    .  32U
+    .  32
+    Diagnostic:
+      This can be mistaken for an number, which can lead to number-related errors.
+      [errors](número dos erro de números)
+    MUST: [u32, U32: Set](#accepted-character-set)
+
+  Define the accepted syntax for the post-initialization of Complete Doc: v0
+    ["] AND [Except LINE BREAK:Utf-8](#source-file-format) AND ["]
+    MUST:
+    .  ""
+       ""
+    .  ""
+        : Space?""
+    .  ""
+       Do not erase this class!""
+    .  ""Literally:
+       ""
+    .  ""Any UTF-8 Character
+       IN MAIN
+       ""
+    MUST NOT
+    .  ""Any UTF-8 Character IN MAIN""
+    Diagnostic:
+      The line break [\n, LINE BREAK:UTF-8](#source-file-format) is mandatory, and the compiler expects it.
+      [error](número dos erros de string)
+    
+    
+  Complete Syntax of Complete Doc:
+    MUST:
+    .  ""Make a:
+          'hello world'
+       ""
+    .  ""
+       ""
+    .  U8""Any
+       UTF-8""
+    .  u8""
+       ""
+
+# 0.0.25.40
+  Simple Comment OR One Line Comment
+
+  MUST: Use the set [Utf-8](#source-file-format)
+
+  Define the accepted syntax for Simple Comment inicialization: v0
+    MUST:
+    .  \
+    MUST NOT:
+    .  /
+    Diagnostic:
+      This can be mistaken for an symbol or other, which can lead to number-related errors.
+      [errors](número dos erros de símbolos)
+    MUST: [\: Set](#accepted-symbol-set)
+
+  Define the accepted syntax for the post-initialization of Simple Comment: v0
+    [Utf-8](#source-file-format) OR nothing
+    MUST:
+    .  Any UTF-8 XD character LOL
+    .  
+    MUST: [Utf-8](#source-file-format)
+
+  Complete Syntax of Simple Comment:
+    MUST:
+    .  \ Make a 'hello world!
+    .  \
+    .  \ Any UTF-8
+    .  \ must use 'al"l'
+
+# 0.0.25.50
+  Complete Comment OR Multi-Line Comment
+
+  MUST: Use the set [Utf-8]
+
+
+  Define the accepted syntax for Complete Comment inicialization: v0
+    MUST:
+    .  \\
+    MUST NOT:
+    .  \/
+    .  //
+    Diagnostic:
+      This can be mistaken for an symbol or other, which can lead to number-related errors.
+      [errors](número dos erros de símbolos)
+    MUST: [\: Set](#accepted-symbol-set)
+
+  Define the accepted syntax for the post-initialization of Complete Comment: v0
+    [Utf-8](#source-file-format) OR other Complete Comment OR nothing AND [//]
+    MUST:
+    .  Any UTF-8 XD character LOL //
+    .  //
+    .    \\ Sub-Comment
+         //
+      //
+    MUST: [Utf-8](#source-file-format)
+
+  Complete Syntax of Complete Comment:
+    MUST:
+    .  \\Make a:
+          'hello world'
+       //
+    .  \\
+       //
+    .  \\Any
+         UTF-8
+       //
