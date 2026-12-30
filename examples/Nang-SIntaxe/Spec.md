@@ -152,7 +152,7 @@ limitations under the License.
     a-z = a, b, c, d, e, f, g, ..., z
     A-Z = A, B, C, D, E, F, G, ..., Z
     a-Z = a, b, c, d, e, f, g, ..., T, U, V, W, X, Y, Z
-    d-i = d, e, f, g, h, i
+    a-g = a, b, c, d, e, f, g
 
 
 # Accepted Digit Set
@@ -623,7 +623,7 @@ limitations under the License.
 # 0.0.25.10
   Complete String OR Multi-Line String
 
-  MUST: Use the set [Utf-8]
+  MUST: Use the set [Utf-8](#source-file-format)
 
   Define the accepted syntax for Complete String inicialization: v0
     Standard String: Internally, it i treated as UTF-8
@@ -792,7 +792,7 @@ limitations under the License.
 # 0.0.25.30
   Complete Doc OR Multi-Line Doc
 
-  MUST: Use the set [Utf-8]
+  MUST: Use the set [Utf-8](#source-file-format)
 
   Define the accepted syntax for Complete Doc inicialization: v0
     Standard String: Internally, it i treated as UTF-8
@@ -907,7 +907,7 @@ limitations under the License.
 # 0.0.25.50
   Complete Comment OR Multi-Line Comment
 
-  MUST: Use the set [Utf-8]
+  MUST: Use the set [Utf-8](#source-file-format)
 
 
   Define the accepted syntax for Complete Comment inicialization: v0
@@ -941,3 +941,108 @@ limitations under the License.
     .  \\Any
          UTF-8
        //
+
+
+# 0.50.0.0
+  Explicit Bit-Level Memory Space
+
+  MUST: [Decimal Number](#00010)
+  MUST: Decimal Number limit powered by [8ㅤ×ㅤ2⁵⁷]
+
+  Define the accepted syntax v0:
+    [1-1_152_921_504_606_846_976] Decimal Number AND [.] AND [bits]
+    MUST:
+    .  2.bits
+    .  50_6914_309.bits
+    .  1_152_921_504_606_846_976.bits
+    .  420174.bits
+    .  1.bits
+    MUST NOT:
+    .  0.bits
+      Diagnostic:
+        The "zero" [0] is invalid space, and the compiler does not expect it.
+        [errors](número dos erros de espaço de memória a nível de bit)
+
+  An explicit bit-level memory space is used when the compiler:
+    interacts with an array of elements that all have the same size in bits;
+    or with a RECORD-type structure.
+  When this is not the case, the compiler uses the smallest number of bytes instead.
+  Simultaneous access (atomic) is not guaranteed.
+
+# 0.50.0.10
+  Explicit Byte-Level Memory Space
+
+  MUST: [Decimal Number](#00010)
+  MUST: Decimal Number limit powered by [2⁵⁷]
+
+  Define the accepted syntax v0:
+    [1-144_115_188_075_855_872] Decimal Number AND [.] AND [bytes]
+    MUST:
+    .  2.bytes
+    .  50_6914_309.bytes
+    .  144_115_188_075_855_872.bytes
+    .  420174.bytes
+    .  1.bytes
+    MUST NOT:
+    .  0.bytes
+      Diagnostic:
+        The "zero" [0] is invalid space, and the compiler does not expect it.
+        [errors](número dos erros de espaço de memória a nível de byte)
+
+# 1.0.0.0
+  Compiler Hint
+
+  MUST: Use the set [Utf-8](#source-file-format)
+
+# 1.50.0.0
+  Compiler Order
+
+  MUST: Use the set [Utf-8](#source-file-format)
+
+# 2.0.0.0
+  Advanced Unsigned Integers 
+
+  MUST: Use the sets:
+                      [Symbols](#accepted-symbol-set)
+                      [Digits](#accepted-digit-set)
+                      [Characters](#accepted-character-set)
+  
+  Define the accepted syntax for Advanced Unsigned Integers:
+    [u/U] AND [1-65536] Decimal Number
+    MUST:
+    .  u1
+    .  U740
+    .  U65536
+    .  u98
+    MUST NOT:
+    .  u9_42_2
+    .  u65_536
+  
+  Define the accepted syntax for the post-initialization of Advanced Unsigned Integers:
+    MUST:
+    .  1
+    .  7
+    .  32000
+    .  65536
+    .  1024
+
+# 2.0.0.0
+  Private Variable
+
+# 1.0.0.0
+  Compiler Time Variable
+
+# 1.0.0.10
+  Real Time Variable
+
+# 1.0.25.0
+  Mutable in Compiler Time Variable
+
+# 1.0.25.10
+  Immutable in Compiler Time Variable
+
+# 1.0.50.0
+  Mutable in Real Time Variable
+
+# 1.0.50.10
+  Immutable in Real Time Variable
